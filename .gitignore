@@ -3,3 +3,4 @@
 /dist/
 .phpunit.cache/
 .env
+.phpunit.result.cache

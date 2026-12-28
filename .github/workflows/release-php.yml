@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check that the tag matches App::VERSION
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          grep -q "public const VERSION = '${VERSION}';" src/App.php \
+            || { echo "src/App.php VERSION does not match ${GITHUB_REF_NAME}"; exit 1; }
+
+      # No runtime dependencies: the package is the code as it is in the repository.
+      - name: Create ZIP
+        run: |
+          mkdir -p dist/ispconfig-mail-autoconfig
+          cp -r public src config.sample.php README.md LICENSE CHANGELOG.md dist/ispconfig-mail-autoconfig/
+          cd dist && zip -r ../ispconfig-mail-autoconfig.zip ispconfig-mail-autoconfig/
+
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk "/^## \[${VERSION}\]/{found=1; next} found && /^## /{exit} found{print}" CHANGELOG.md > NOTES.md
+          if [ ! -s NOTES.md ]; then
+            echo "No se encontró la sección ${VERSION} en CHANGELOG.md" && exit 1
+          fi
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "${GITHUB_REF_NAME}" \
+            --notes-file NOTES.md \
+            ispconfig-mail-autoconfig.zip
