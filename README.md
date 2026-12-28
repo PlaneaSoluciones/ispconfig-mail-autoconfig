@@ -14,8 +14,9 @@ the client gets the right server, ports and encryption.
 ## How it finds the server
 
 One central instance serves every domain. For each address it looks up the **MX** of the domain and
-picks the configured server it points to, by name or by IP (so `mail.customer.tld` pointing at a
-server counts too). Domains whose MX point elsewhere get a 404.
+picks the configured server its most preferred records point to, by name or by IP (so
+`mail.customer.tld` pointing at a server counts too). Domains whose preferred MX point elsewhere get
+a 404, even if a backup MX still points at one of your servers.
 
 No database, no ISPConfig remote API, no credentials, nothing installed on the mail servers: if the
 MX is right, the settings are right, because the MX is what delivers the mail. It also works when a

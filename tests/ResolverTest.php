@@ -14,8 +14,18 @@ final class ResolverTest extends TestCase
 {
     public function testLowestPreferenceMxByNameWins(): void
     {
-        // mail.byname.test (pri 10) also points at mail1, but the pri 5 record is checked first.
         self::assertSame('mail1.example.com', Fixture::resolver()->serverFor('byname.test'));
+    }
+
+    public function testBackupMxPointingAtUsIsIgnored(): void
+    {
+        // Mail moved to another provider; the old pri 20 MX to our server is still in the zone.
+        self::assertNull(Fixture::resolver()->serverFor('leftover.test'));
+    }
+
+    public function testAnyOfTheMostPreferredMxCanMatch(): void
+    {
+        self::assertSame('mail2.example.com', Fixture::resolver()->serverFor('tie.test'));
     }
 
     public function testMxOfTheCustomerMatchesByIp(): void

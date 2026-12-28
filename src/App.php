@@ -12,7 +12,7 @@ use Throwable;
  */
 final class App
 {
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.1.1';
 
     private const MAX_BODY = 16384;
 
