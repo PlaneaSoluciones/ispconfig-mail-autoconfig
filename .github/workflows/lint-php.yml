@@ -1,0 +1,59 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  php-syntax:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # From "php" in composer.json (oldest branch with security support) to the latest release.
+        # Each value is its own check in the branch protection: "php-syntax (8.2)"...
+        php: ["8.2", "8.3", "8.4", "8.5", "8.6"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+      - name: PHP syntax check
+        run: find . -name "*.php" -not -path "*/vendor/*" -print0 | xargs -0 -n1 php -l
+
+  phpcs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.6"
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+      - name: PHPCS
+        run: vendor/bin/phpcs
+
+  phpstan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.6"
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --memory-limit=768M
+
+  phpunit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.6"
+          extensions: intl, openssl
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+      - name: PHPUnit
+        run: vendor/bin/phpunit

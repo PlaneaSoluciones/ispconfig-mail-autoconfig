@@ -1,0 +1,13 @@
+# Every request goes to index.php, which answers only the discovery paths (404 for the rest).
+DirectoryIndex index.php
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Let's Encrypt HTTP-01 challenges (ISPConfig renews the site's certificate this way).
+    RewriteRule ^\.well-known/acme-challenge/ - [L]
+    # Web statistics of an ISPConfig site (AWStats/GoAccess under /stats, behind its own password).
+    RewriteRule ^stats(/|$) - [L]
+    RewriteCond %{REQUEST_URI} !^/index\.php$
+    RewriteRule ^ index.php [L]
+</IfModule>
