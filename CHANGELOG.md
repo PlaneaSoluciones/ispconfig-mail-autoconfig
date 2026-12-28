@@ -4,6 +4,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-28
+
+### Corregido
+- Solo cuentan los MX de máxima preferencia: un dominio que ha llevado su correo a otro proveedor y conserva un MX
+  secundario hacia uno de nuestros servidores ya no recibe nuestra configuración.
+
 ## [0.1.0] - 2026-12-28
 
 ### Añadido

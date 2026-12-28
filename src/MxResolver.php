@@ -9,9 +9,11 @@ use Closure;
 /**
  * Finds which configured mail server handles a domain by looking at its MX records.
  *
- * An MX target matches a server when its name is the server's hostname or when it resolves to one
- * of the server's IPs (so "mail.client.tld" pointing at the server also counts). The match with
- * the lowest MX preference wins. Domains whose MX point elsewhere get null.
+ * Only the most preferred MX records count (lowest preference value): that is where the mail is
+ * delivered. A backup MX pointing at one of our servers, often left behind when a domain moves its
+ * mail elsewhere, must not make us claim the domain. A target matches a server when its name is the
+ * server's hostname or when it resolves to one of the server's IPs (so "mail.client.tld" pointing
+ * at the server also counts). Domains whose preferred MX point elsewhere get null.
  */
 final class MxResolver
 {
@@ -40,9 +42,15 @@ final class MxResolver
     public function serverFor(string $domain): ?string
     {
         $records = ($this->mxLookup)($domain);
-        usort($records, static fn (array $a, array $b): int => $a['pri'] <=> $b['pri']);
+        if ($records === []) {
+            return null;
+        }
+        $best = min(array_column($records, 'pri'));
 
         foreach ($records as $mx) {
+            if ($mx['pri'] !== $best) {
+                continue;
+            }
             $target = rtrim(strtolower($mx['target']), '.');
             if ($target === '') {
                 continue;

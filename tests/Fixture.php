@@ -19,6 +19,8 @@ final class Fixture
         'byname.test' => [['target' => 'mail.byname.test.', 'pri' => 10], ['target' => 'MAIL1.example.com.', 'pri' => 5]],
         'byip.test' => [['target' => 'mail.byip.test', 'pri' => 10]],
         'elsewhere.test' => [['target' => 'aspmx.l.google.com', 'pri' => 1]],
+        'leftover.test' => [['target' => 'aspmx.l.google.com', 'pri' => 1], ['target' => 'mail1.example.com', 'pri' => 20]],
+        'tie.test' => [['target' => 'aspmx.l.google.com', 'pri' => 5], ['target' => 'mail.byip.test', 'pri' => 5]],
         'ipv6.test' => [['target' => 'v6.ipv6.test', 'pri' => 10]],
         'xn--espaa-rta.test' => [['target' => 'mail1.example.com', 'pri' => 5]],
     ];
