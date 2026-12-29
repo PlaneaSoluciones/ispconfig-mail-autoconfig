@@ -24,9 +24,13 @@ customer's website and mailboxes live on different servers.
 
 ## How clients reach it
 
-- **Thunderbird** finds it without any DNS change in the customer's zone: when
-  `autoconfig.<domain>` fails, it tries `autoconfig.<MX domain>`. With MX records like
-  `mail1.example.com`, give this service the name `autoconfig.example.com`.
+- **Thunderbird** needs, in each customer zone, a CNAME to this service:
+  `autoconfig.customer.tld. CNAME autoconfig.example.com.` and the site must answer for any
+  `autoconfig.*` name (Apache: `ServerAlias autoconfig.*`). The certificate cannot cover every
+  customer name, so HTTPS fails and Thunderbird retries over plain HTTP, which works (tested with
+  Thunderbird 162). It does not fall back to the domain of the MX: without the CNAME it ends up
+  guessing `imap.<domain>` with STARTTLS. A wildcard `*` record in the zone does not help either:
+  it sends the name to the customer's website.
 - **Outlook** needs, in each customer zone, an SRV record pointing at this service's name:
   `_autodiscover._tcp.customer.tld. SRV 0 0 443 autodiscover.example.com.`
   Outlook shows a one-time redirect confirmation.
@@ -68,7 +72,8 @@ private/ispconfig-mail-autoconfig/src/
 private/ispconfig-mail-autoconfig/config.php
 ```
 
-Add `autodiscover.example.com` as an alias domain of the site and enable Let's Encrypt. Elsewhere,
+Add `autodiscover.example.com` as an alias domain of the site, `ServerAlias autoconfig.*` to its
+Apache directives and enable Let's Encrypt. Elsewhere,
 set `MAIL_AUTOCONFIG_HOME` to the folder holding `src/` and `config.php`.
 
 Check it:

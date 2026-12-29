@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Unreleased]
 
+### Corregido
+- README: Thunderbird necesita el CNAME `autoconfig` en la zona del cliente y `ServerAlias autoconfig.*` en el sitio;
+  no busca la configuración en el dominio del MX.
+
 ## [0.1.1] - 2026-12-28
 
 ### Corregido
